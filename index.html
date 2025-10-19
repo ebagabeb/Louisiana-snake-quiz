@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Louisiana Snake Quiz - Created by Scarlett</title>
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;700&display=swap" rel="stylesheet">
+<style>
+body {
+    font-family: 'Roboto', sans-serif;
+    margin: 0;
+    padding: 0;
+    background: #222;
+    color: #fff;
+    text-align: center;
+}
+#main-container {
+    max-width: 700px;
+    margin: auto;
+    padding: 20px;
+    background: rgba(0,0,0,0.8);
+    border-radius: 15px;
+    margin-top: 50px;
+}
+h1 { font-size: 2.5em; margin-bottom: 5px; }
+#creator { font-size:1em; color:#ffc107; margin-bottom:15px; }
+img { max-width: 100%; height: auto; border: 3px solid #fff; border-radius: 10px; margin-bottom: 15px; }
+.question { font-size: 1.3em; margin: 15px 0; }
+button { padding: 10px 20px; margin: 8px; font-size: 16px; border: none; border-radius: 8px; cursor: pointer; }
+.choice-btn { background-color: #28a745; color: white; }
+.choice-btn:hover { background-color: #218838; }
+#venom-yes, #venom-no { background-color: #dc3545; color: white; }
+#venom-yes:hover, #venom-no:hover { background-color: #c82333; }
+#next-btn { background-color: #007bff; color: white; display: none; }
+#next-btn:hover { background-color: #0069d9; }
+.feedback { font-size: 1.2em; font-weight: bold; margin-top: 10px; }
+.facts { font-size: 0.95em; margin-top: 5px; }
+.venom-status { font-weight: bold; font-size: 1.2em; margin-top: 5px; }
+.venom { color: #dc3545; }
+.non-venom { color: #28a745; }
+.score, .progress { font-size: 1em; margin-top: 10px; }
+#start-btn { background-color: #17a2b8; color: white; font-size: 1.5em; padding: 15px 30px; margin-top: 30px; }
+#start-btn:hover { background-color: #138496; }
+</style>
+</head>
+<body>
+<div id="main-container">
+    <h1>Louisiana Snake Quiz</h1>
+    <p id="creator">Created by Scarlett</p>
+
+    <div id="start-screen">
+        <p>Test your knowledge of Louisiana snakes! Can you identify them and know if they are venomous?</p>
+        <button id="start-btn">Start Quiz</button>
+    </div>
+
+    <div id="quiz-container" style="display:none;">
+        <div class="progress" id="progress-text"></div>
+
+        <img id="snake-image" src="" alt="Snake Image">
+
+        <div class="question" id="species-question"></div>
+        <div id="choices"></div>
+
+        <div class="question" id="venom-question" style="display:none;">Is it venomous?</div>
+        <button id="venom-yes" style="display:none;">Yes</button>
+        <button id="venom-no" style="display:none;">No</button>
+
+        <div class="feedback" id="feedback"></div>
+        <div class="facts" id="facts"></div>
+        <div class="venom-status" id="venom-status"></div>
+        <button id="next-btn">Next</button>
+        <div class="score" id="score"></div>
+    </div>
+</div>
+
+<script>
+document.addEventListener("DOMContentLoaded", function() {
+    const data = [
+        { image: "images/eastern_copperhead.jpg", choices:["Eastern Copperhead","Northern Cottonmouth","Eastern Diamondback Rattlesnake","Timber Rattlesnake"], correct_name:"Eastern Copperhead", venomous:true, facts:"Copperheads have hourglass-shaped bands, 2-3 feet long, live in forests and near water." },
+        { image: "images/northern_cottonmouth.jpg", choices:["Northern Cottonmouth","Pygmy Rattlesnake","Louisiana Pine Snake","Eastern Rat Snake"], correct_name:"Northern Cottonmouth", venomous:true, facts:"Cottonmouths are heavy, dark snakes, often in water, with a white mouth lining." },
+        { image: "images/eastern_diamondback_rattlesnake.jpg", choices:["Eastern Diamondback Rattlesnake","Corn Snake","Garter Snake","Rough Green Snake"], correct_name:"Eastern Diamondback Rattlesnake", venomous:true, facts:"Largest rattlesnake in North America, diamond patterns, rattle on tail." },
+        { image: "images/timber_rattlesnake.jpg", choices:["Timber Rattlesnake","Water Snake","Midland Water Snake","Pygmy Rattlesnake"], correct_name:"Timber Rattlesnake", venomous:true, facts:"Brown/black bands, forested areas, rattle at tail tip, 3-5 feet long." },
+        { image: "images/pygmy_rattlesnake.jpg", choices:["Pygmy Rattlesnake","Louisiana Pine Snake","Eastern Rat Snake","Corn Snake"], correct_name:"Pygmy Rattlesnake", venomous:true, facts:"Small rattlesnake, <2 feet, gray or reddish, dark crossbands, tail rattle weak." },
+        { image: "images/louisiana_pine_snake.jpg", choices:["Louisiana Pine Snake","Garter Snake","Rough Green Snake","Water Snake"], correct_name:"Louisiana Pine Snake", venomous:false, facts:"Large, sandy-colored snake, lives in pine forests, eats small mammals." },
+        { image: "images/eastern_rat_snake.jpg", choices:["Eastern Rat Snake","Corn Snake","Garter Snake","Rough Green Snake"], correct_name:"Eastern Rat Snake", venomous:false, facts:"Black and white, can climb trees, harmless, eats rodents." },
+        { image: "images/corn_snake.jpg", choices:["Corn Snake","Garter Snake","Rough Green Snake","Water Snake"], correct_name:"Corn Snake", venomous:false, facts:"Orange/red with black-bordered blotches, common in barns and fields." },
+        { image: "images/garter_snake.jpg", choices:["Garter Snake","Rough Green Snake","Water Snake","Midland Water Snake"], correct_name:"Garter Snake", venomous:false, facts:"Small, striped snake, often near water, harmless." },
+        { image: "images/rough_green_snake.jpg", choices:["Rough Green Snake","Water Snake","Midland Water Snake","Pygmy Rattlesnake"], correct_name:"Rough Green Snake", venomous:false, facts:"Slender bright green snake, arboreal, eats insects and small frogs." },
+        { image: "images/water_snake.jpg", choices:["Water Snake","Midland Water Snake","Pygmy Rattlesnake","Louisiana Pine Snake"], correct_name:"Water Snake", venomous:false, facts:"Brown/gray with bands, often mistaken for cottonmouth, harmless." },
+        { image: "images/midland_water_snake.jpg", choices:["Midland Water Snake","Pygmy Rattlesnake","Louisiana Pine Snake","Eastern Rat Snake"], correct_name:"Midland Water Snake", venomous:false, facts:"Dark bands, aquatic areas, nonvenomous, feeds on fish and amphibians." }
+    ];
+
+    function shuffleArray(array){for(let i=array.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[array[i],array[j]]=[array[j],array[i]];}}
+
+    shuffleArray(data);
+
+    let current=0;
+    let score=0;
+
+    const startBtn = document.getElementById("start-btn");
+    const startScreen = document.getElementById("start-screen");
+    const quizContainer = document.getElementById("quiz-container");
+    const snakeImage = document.getElementById("snake-image");
+    const speciesQuestion = document.getElementById("species-question");
+    const choicesEl = document.getElementById("choices");
+    const venomYes = document.getElementById("venom-yes");
+    const venomNo = document.getElementById("venom-no");
+    const feedbackEl = document.getElementById("feedback");
+    const factsEl = document.getElementById("facts");
+    const venomStatusEl = document.getElementById("venom-status");
+    const nextBtn = document.getElementById("next-btn");
+    const scoreEl = document.getElementById("score");
+    const progressText = document.getElementById("progress-text");
+    const venomQuestionEl = document.getElementById("venom-question");
+
+    function updateProgress(){
+        progressText.textContent = `Question ${current+1} of ${data.length}`;
+    }
+
+    function loadQuestion(){
+        if(current >= data.length){
+            quizContainer.innerHTML = `<h2>Quiz complete! Your score: ${score} / ${data.length*2}</h2>`;
+            return;
+        }
+        feedbackEl.textContent = '';
+        factsEl.textContent = '';
+        venomStatusEl.textContent = '';
+        nextBtn.style.display = 'none';
+        venomQuestionEl.style.display = 'none';
+        venomYes.style.display = 'none';
+        venomNo.style.display = 'none';
+
+        const q = data[current];
+        snakeImage.src = q.image;
+        speciesQuestion.textContent = "Which snake is this?";
+        choicesEl.innerHTML = '';
+
+        let shuffledChoices = [...q.choices];
+        shuffleArray(shuffledChoices);
+
+        shuffledChoices.forEach(choice=>{
+            const btn = document.createElement('button');
+            btn.className = 'choice-btn';
+            btn.textContent = choice;
+            btn.onclick = ()=>handleSpeciesAnswer(choice,q);
+            choicesEl.appendChild(btn);
+        });
+
+        speciesQuestion.style.display = 'block';
+        choicesEl.style.display = 'block';
+        scoreEl.textContent = `Score: ${score}`;
+        updateProgress();
+    }
+
+    function handleSpeciesAnswer(choice,q){
+        speciesQuestion.style.display = 'none';
+        choicesEl.style.display = 'none';
+
+        if(choice === q.correct_name){
+            score++;
+            feedbackEl.textContent = `Correct! It's a ${q.correct_name}.`;
+            feedbackEl.style.color = "#28a745";
+        } else {
+            feedbackEl.textContent = `Wrong! The correct answer is ${q.correct_name}.`;
+            feedbackEl.style.color = "#dc3545";
+        }
+
+        factsEl.textContent = q.facts;
+        scoreEl.textContent = `Score: ${score}`;
+
+        // Show venom question after species answer
+        venomQuestionEl.style.display = 'block';
+        venomYes.style.display = 'inline-block';
+        venomNo.style.display = 'inline-block';
+    }
+
+    venomYes.onclick = ()=> handleVenomAnswer(true);
+    venomNo.onclick = ()=> handleVenomAnswer(false);
+
+    function handleVenomAnswer(answer){
+        const q = data[current];
+        if(answer === q.venomous){ score++; }
+
+        if(q.venomous){
+            venomStatusEl.textContent = `${q.correct_name} is VENOMOUS!`;
+            venomStatusEl.className = 'venom-status venom';
+        } else {
+            venomStatusEl.textContent = `${q.correct_name} is NON-VENOMOUS`;
+            venomStatusEl.className = 'venom-status non-venom';
+        }
+
+        venomYes.style.display = 'none';
+        venomNo.style.display = 'none';
+        nextBtn.style.display = 'inline-block';
+        scoreEl.textContent = `Score: ${score}`;
+    }
+
+    nextBtn.onclick = ()=>{ current++; loadQuestion(); }
+
+    startBtn.onclick = ()=>{ 
+        startScreen.style.display = 'none'; 
+        quizContainer.style.display = 'block'; 
+        loadQuestion(); 
+    }
+});
+</script>
+</body>
+</html>
